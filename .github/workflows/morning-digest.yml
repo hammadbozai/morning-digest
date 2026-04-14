@@ -1,0 +1,32 @@
+name: Morning Digest
+
+on:
+  schedule:
+    # 7:00 AM Eastern — 11:00 UTC during EDT (Mar–Nov), 12:00 UTC during EST (Nov–Mar)
+    # Adjust to "0 12 * * *" in winter if you want strict 7 AM EST
+    - cron: "0 11 * * *"
+  workflow_dispatch: # allow manual runs from the Actions tab
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Morning Digest
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+        run: python digest.py
