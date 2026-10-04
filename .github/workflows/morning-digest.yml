@@ -10,6 +10,9 @@ on:
 jobs:
   send-digest:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # lets the keepalive step re-arm the schedule
 
     steps:
       - name: Checkout repository
@@ -30,3 +33,8 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
         run: python digest.py
+
+      - name: Keep scheduled workflow alive
+        # GitHub disables cron workflows after 60 days without repo activity.
+        # This re-enables the schedule via the API on every run (no commits).
+        uses: gautamkrishnar/keepalive-workflow@v2
